@@ -1,0 +1,619 @@
+% =====================================================================
+% PH3121E -- Interfacing and Simulation
+% Week 1 -- Lectures 1 and 2
+% Student Lecture Notes -- Expanded
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+% ---- colour palette ----
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accent2}{HTML}{2E7D32}
+\definecolor{warn}{HTML}{B45309}
+\definecolor{lightblue}{HTML}{E8F0FE}
+\definecolor{lightgreen}{HTML}{E8F5E9}
+\definecolor{lightyellow}{HTML}{FFF8E1}
+\definecolor{lightred}{HTML}{FFEBEE}
+\definecolor{lightgray}{HTML}{F5F5F5}
+\definecolor{defcolor}{HTML}{1565C0}
+
+\newtcolorbox{defbox}{enhanced,breakable,colback=lightblue,colframe=defcolor,
+  fonttitle=\bfseries\color{white},coltitle=white,colbacktitle=defcolor,
+  title={DEFINITION},arc=2mm,boxrule=0.5mm,left=3mm,right=3mm,top=2mm,bottom=2mm}
+\newtcolorbox{keybox}{enhanced,breakable,colback=lightgreen,colframe=accent2,
+  fonttitle=\bfseries\color{white},coltitle=white,colbacktitle=accent2,
+  title={KEY CONCEPT},arc=2mm,boxrule=0.4mm,left=3mm,right=3mm,top=2mm,bottom=2mm}
+\newtcolorbox{notebox}{enhanced,breakable,colback=lightyellow,colframe=warn,
+  fonttitle=\bfseries\color{white},coltitle=white,colbacktitle=warn,
+  title={IMPORTANT},arc=2mm,boxrule=0.4mm,left=3mm,right=3mm,top=2mm,bottom=2mm}
+\newtcolorbox{examplebox}{enhanced,breakable,colback=lightgray,colframe=accent,
+  fonttitle=\bfseries\color{white},coltitle=white,colbacktitle=accent,
+  title={EXAMPLE},arc=2mm,boxrule=0.4mm,left=3mm,right=3mm,top=2mm,bottom=2mm}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{accent}\bfseries,
+  stringstyle=\color{accent2},
+  commentstyle=\color{warn}\itshape,
+  numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt,
+  frame=single,framerule=0.3mm,rulecolor=\color{black!30},
+  breaklines=true,showstringspaces=false,
+  language=Python,morekeywords={True,False,None,with,as}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small PH3121E -- Week 1: DAQ Fundamentals}
+\fancyhead[R]{\small Student Notes -- Lectures 1--2}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection.}{0.5em}{}
+  [\vspace{-0.5em}\noindent\rule{\linewidth}{0.4pt}]
+\titleformat{\subsection}{\large\bfseries\color{accent2!80!black}}{\thesubsection}{0.5em}{}
+
+\title{
+  \vspace{-1cm}
+  {\Huge\bfseries PH3121E --- Interfacing \& Simulation}\\[0.3cm]
+  {\Large Week 1: Data Acquisition Fundamentals}\\[0.2cm]
+  {\large Lecture 1: Course Overview \& DAQ Fundamentals\\
+   Lecture 2: Sensors, Transducers \& Signal Conditioning}
+}
+\author{}
+\date{Semester 2026--27}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\begin{tabularx}{0.95\linewidth}{l X}
+\toprule
+\textbf{Course} & PH3121E -- Interfacing and Simulation \\
+\textbf{Week} & 1 \\
+\textbf{Lectures} & 1 and 2 \\
+\textbf{Lecture 1} & Course Overview \& Fundamentals of Data Acquisition (DAQ) \\
+\textbf{Lecture 2} & Sensors, Transducers, and Signal Conditioning \\
+\textbf{Related practicals} & Programming environments; generating, simulating, and plotting signals in software \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vspace{0.3cm}
+\noindent\fbox{\parbox{0.97\linewidth}{\textbf{Week 1 purpose.}
+The first week establishes the complete measurement chain: a physical quantity is sensed, converted into an electrical signal, conditioned, acquired by hardware, and then processed, displayed, or stored by software. The practical sessions begin the software side of this chain through programming environments and simulated signals.}}
+
+\vspace{0.4cm}
+\begin{keybox}
+\textbf{Learning goals for Week 1}
+\begin{itemize}[leftmargin=*]
+  \item Explain what a data acquisition (DAQ) system does and identify its major elements.
+  \item Distinguish a \textbf{sensor} from a \textbf{transducer}.
+  \item Recognize common electrical forms of sensor output: voltage, current, resistance, charge, and digital signals.
+  \item Explain why signal conditioning is needed before acquisition.
+  \item Identify common conditioning operations such as amplification, filtering, isolation, linearization, and excitation.
+  \item Follow the signal path from the physical world to software.
+  \item Relate the lecture material to the course practicals on Python/LabVIEW and signal simulation.
+\end{itemize}
+\end{keybox}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Lecture 1: Course Overview and Fundamentals of Data Acquisition}
+% =====================================================================
+
+\subsection{Where This Course Fits}
+
+PH3121E is an interfacing and simulation course with five stated course outcomes. The syllabus emphasizes data acquisition fundamentals, signal conditioning, DAQ hardware and interfacing code, data analysis and simulation, and real-world data-acquisition/automation scenarios. The communication part of the course later covers wired and wireless technologies and standards such as RS-232, RS-422, RS-485, GPIB, TCP/IP, USB, SPI, and I\textsuperscript{2}C.
+
+\begin{center}
+\begin{tabularx}{0.95\linewidth}{l X}
+\toprule
+\textbf{Course outcome} & \textbf{Focus} \\
+\midrule
+CO1 & Understand and demonstrate data acquisition fundamentals \\
+CO2 & Apply signal conditioning techniques \\
+CO3 & Build data acquisition hardware and interfacing code \\
+CO4 & Build data analysis and simulation modules \\
+CO5 & Apply data acquisition/automation in real-world scenarios \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{notebox}
+\textbf{Big picture:} Week 1 is the foundation for the rest of the course. Later topics such as ADCs, DAQ boards, communication protocols, Python/LabVIEW interfacing, data analysis, automation, and instrumentation all depend on understanding what a measured signal is and how it reaches a computer.
+\end{notebox}
+
+\subsection{What Is Data Acquisition?}
+
+\begin{defbox}
+\textbf{Data Acquisition (DAQ):} The process of collecting physical measurements, converting them into a form that can be processed by electronic hardware/software, and making the resulting data available for analysis, display, storage, or control.
+\end{defbox}
+
+A DAQ system forms a bridge between the \textbf{physical world} and the \textbf{digital/software world}. A typical measurement begins with a physical quantity such as temperature, pressure, displacement, light, sound, or voltage. A sensor or transducer produces a usable electrical representation. Signal conditioning prepares that representation, and acquisition hardware converts or transfers it into a form that a computer can process.
+
+\subsection{The Basic DAQ Signal Chain}
+
+The central model for this course is:
+
+\begin{center}
+\begin{tikzpicture}[
+  block/.style={rectangle,draw,thick,rounded corners,minimum width=2.6cm,minimum height=1cm,align=center},
+  arrow/.style={-{Stealth},thick},
+  node distance=1.25cm
+]
+\node[block,fill=lightblue] (physical) {Physical\\quantity};
+\node[block,fill=lightgreen,right=of physical] (sensor) {Sensor /\\transducer};
+\node[block,fill=lightyellow,right=of sensor] (cond) {Signal\\conditioning};
+\node[block,fill=lightblue,right=of cond] (adc) {DAQ / ADC\\hardware};
+\node[block,fill=lightgreen,right=of adc] (software) {Computer /\\software};
+\draw[arrow] (physical) -- (sensor);
+\draw[arrow] (sensor) -- (cond);
+\draw[arrow] (cond) -- (adc);
+\draw[arrow] (adc) -- (software);
+\end{tikzpicture}
+\end{center}
+
+\begin{keybox}
+The five blocks should be read as a chain, not as five unrelated topics:
+\begin{enumerate}
+  \item \textbf{Physical quantity:} temperature, pressure, light, force, etc.
+  \item \textbf{Sensor/transducer:} converts the quantity into a measurable signal.
+  \item \textbf{Signal conditioning:} makes the signal suitable for acquisition.
+  \item \textbf{DAQ/ADC hardware:} samples and converts/transfers the signal into digital data.
+  \item \textbf{Software:} displays, stores, analyses, or uses the data for automation/control.
+\end{enumerate}
+\end{keybox}
+
+\subsection{Why Do We Need DAQ?}
+
+A computer cannot directly ``see'' temperature, pressure, force, or light. It works with electrical signals and digital data. DAQ systems provide the interface needed to measure the physical world.
+
+Typical purposes include:
+\begin{itemize}
+  \item monitoring a physical process;
+  \item recording measurements over time;
+  \item displaying measurements in real time;
+  \item analysing experimental data;
+  \item detecting threshold violations or faults;
+  \item providing measurement data to an automated control system.
+\end{itemize}
+
+\subsection{Examples of Quantities That Can Be Acquired}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Quantity} & \textbf{Possible sensor} & \textbf{Example application} \\
+\midrule
+Temperature & Thermistor, RTD, thermocouple, IC sensor & Environmental or equipment monitoring \\
+Pressure & Pressure transducer & Process instrumentation \\
+Light & Photodiode, phototransistor & Optical measurement \\
+Force & Load cell & Weighing and mechanical testing \\
+Displacement & LVDT, potentiometric sensor & Position measurement \\
+Sound & Microphone & Acoustic measurement \\
+Acceleration & Accelerometer & Vibration and motion monitoring \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Analog and Digital Signals}
+
+\begin{defbox}
+\textbf{Analog signal:} A signal that can take a continuously varying value over a range.
+
+\textbf{Digital signal:} A signal represented using discrete numerical states or values. In a computer, measurement data are ultimately represented digitally.
+\end{defbox}
+
+For example, a temperature sensor might produce an analog voltage that varies continuously with temperature. An ADC can represent sampled values of that voltage as binary numbers.
+
+\begin{center}
+\begin{tikzpicture}[
+  axis/.style={-{Stealth},thick},
+  every node/.style={font=\small}
+]
+\draw[axis] (0,0) -- (8.8,0) node[right]{time};
+\draw[axis] (0,0) -- (0,3) node[above]{signal};
+\draw[thick] plot[smooth] coordinates {(0,1.1)(0.7,1.4)(1.4,1.1)(2.1,1.9)(2.8,2.3)(3.5,1.7)(4.2,2.5)(4.9,2.0)(5.6,1.4)(6.3,1.8)(7.0,1.1)(7.8,1.5)(8.5,1.2)};
+\node[below] at (4.4,-0.25) {continuous/analog waveform};
+\end{tikzpicture}
+\end{center}
+
+\subsection{What Happens Inside a DAQ System?}
+
+At a conceptual level, the acquisition process is:
+
+\begin{enumerate}
+  \item A physical quantity changes.
+  \item The sensor/transducer produces a corresponding electrical signal.
+  \item Conditioning adjusts the signal range, bandwidth, noise level, or electrical interface.
+  \item The acquisition hardware samples the signal.
+  \item An ADC converts sampled analog values into digital codes when the input is analog.
+  \item Software receives the digital data.
+  \item The data can be displayed, stored, analysed, or used in an automated decision.
+\end{enumerate}
+
+\begin{notebox}
+\textbf{Important distinction:} The sensor does not ``send data to Python'' directly. There is a chain of physical sensing, electrical interfacing, conditioning, acquisition/conversion, communication, and software processing.
+\end{notebox}
+
+\subsection{DAQ Hardware: A Preview}
+
+The syllabus identifies DAQ hardware in terms of modules, boards, and hardware design. The detailed treatment comes later in the course, but students should already recognize the main idea.
+
+\begin{center}
+\begin{tabularx}{0.95\linewidth}{l X}
+\toprule
+\textbf{Component} & \textbf{Role} \\
+\midrule
+Sensor interface & Receives the electrical output of a sensor/transducer \\
+Signal-conditioning stage & Prepares the signal for reliable acquisition \\
+ADC & Converts sampled analog voltage/current information into digital codes \\
+DAQ module/board & Provides acquisition channels and interfaces to a computer or controller \\
+Communication interface & Transfers acquired data between hardware and software \\
+Computer/software & Displays, stores, analyses, or controls using the acquired data \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Measurement Accuracy and Quality: First Ideas}
+
+Even before studying ADC specifications in detail, a good DAQ designer should ask:
+\begin{itemize}
+  \item Is the sensor appropriate for the quantity being measured?
+  \item Is the signal large enough for the acquisition hardware?
+  \item Is there unwanted noise?
+  \item Is the measurement bandwidth appropriate?
+  \item Could the signal exceed the input range?
+  \item Is the wiring/environment introducing interference?
+  \item Is the acquired data represented and stored correctly?
+\end{itemize}
+
+These questions lead directly into signal conditioning and, later, sampling and ADC design.
+
+\subsection{From Measurement to Information}
+
+A useful engineering viewpoint is:
+
+\begin{center}
+\textbf{Measurement} $\rightarrow$ \textbf{Data} $\rightarrow$ \textbf{Information} $\rightarrow$ \textbf{Decision/Action}
+\end{center}
+
+For example, a temperature sensor produces a measurement. A DAQ system collects temperature samples. Software plots and analyses the temperature trend. An automation system may then decide whether a fan or heater should be switched on.
+
+% =====================================================================
+\section{Lecture 2: Sensors, Transducers, and Signal Conditioning}
+% =====================================================================
+
+\subsection{What Is a Sensor?}
+
+\begin{defbox}
+\textbf{Sensor:} A device or element that detects a physical quantity and produces a response that can be measured or interpreted.
+\end{defbox}
+
+Examples include temperature sensors, pressure sensors, light sensors, force sensors, position sensors, and acceleration sensors.
+
+\subsection{What Is a Transducer?}
+
+\begin{defbox}
+\textbf{Transducer:} A device that converts a physical quantity or form of energy into another form, commonly into an electrical signal for measurement systems.
+\end{defbox}
+
+In instrumentation, the terms \emph{sensor} and \emph{transducer} are often used closely together. For this course, the practical distinction is useful:
+
+\begin{itemize}
+  \item a \textbf{sensor} emphasizes detection/measurement of a physical quantity;
+  \item a \textbf{transducer} emphasizes conversion from one physical form to another, often to an electrical representation.
+\end{itemize}
+
+\begin{notebox}
+Do not become trapped by the terminology. The important engineering question is: \textbf{What physical quantity is being measured, and what electrical signal does the device produce?}
+\end{notebox}
+
+\subsection{Examples of Sensors and Their Outputs}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule
+\textbf{Quantity} & \textbf{Example} & \textbf{Typical output form} & \textbf{What the interface must handle} \\
+\midrule
+Temperature & Thermistor & Resistance & Excitation and resistance-to-voltage conversion \\
+Temperature & Thermocouple & Small voltage & Low-level amplification and noise control \\
+Temperature & RTD & Resistance & Excitation and accurate resistance measurement \\
+Pressure & Pressure transducer & Voltage/current & Scaling, filtering, possible isolation \\
+Light & Photodiode & Current & Current-to-voltage conversion and amplification \\
+Force & Load cell & Small differential voltage & Bridge excitation and instrumentation amplification \\
+Position & Potentiometer & Voltage & Voltage scaling and ADC input range \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Sensor Characteristics}
+
+When selecting a sensor, several characteristics matter. At an introductory level, the most useful are:
+
+\begin{itemize}
+  \item \textbf{Range:} the interval over which the sensor can measure.
+  \item \textbf{Sensitivity:} how much the output changes for a given change in input.
+  \item \textbf{Resolution:} the smallest change that can be distinguished by the measurement system.
+  \item \textbf{Accuracy:} how close a measurement is to the true/reference value.
+  \item \textbf{Repeatability:} how consistently the sensor gives the same result under repeated conditions.
+  \item \textbf{Response time:} how quickly the output responds to a change in the input.
+  \item \textbf{Linearity:} how closely the sensor response follows an ideal linear relationship.
+\end{itemize}
+
+\begin{examplebox}
+Suppose a temperature sensor produces approximately \SI{10}{mV} per degree Celsius over its intended operating range. A change of \SI{5}{\degree C} would correspond to approximately a \SI{50}{mV} change in output, assuming the stated relationship remains valid over that range.
+\end{examplebox}
+
+\subsection{Why Signal Conditioning Is Necessary}
+
+Raw sensor signals are often not directly suitable for an ADC or DAQ input. They may be:
+\begin{itemize}
+  \item too small;
+  \item too large;
+  \item noisy;
+  \item offset from the desired range;
+  \item nonlinear;
+  \item electrically isolated from the acquisition electronics;
+  \item in a current/resistance form when the DAQ expects a voltage.
+\end{itemize}
+
+\begin{defbox}
+\textbf{Signal conditioning:} The processing or modification of a sensor signal so that it becomes suitable for reliable measurement, acquisition, and further processing.
+\end{defbox}
+
+\subsection{Major Signal-Conditioning Operations}
+
+\subsubsection{1. Amplification}
+
+A weak sensor output may need amplification before conversion.
+
+For a voltage amplifier,
+\[
+V_{out}=G V_{in},
+\]
+where $G$ is the voltage gain.
+
+\begin{examplebox}
+If a sensor produces \SI{20}{mV} and the conditioning amplifier has a gain of 10, then
+\[
+V_{out}=10(0.020)=\SI{0.20}{V}.
+\]
+The purpose is to use more effectively the available input range of the acquisition system.
+\end{examplebox}
+
+\subsubsection{2. Filtering}
+
+Filters reduce unwanted frequency components or noise.
+
+Common introductory examples include:
+\begin{itemize}
+  \item low-pass filtering to reduce high-frequency noise;
+  \item high-pass filtering to remove slow/constant components;
+  \item band-pass filtering to retain a selected frequency range.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[
+  block/.style={rectangle,draw,thick,rounded corners,minimum width=2.8cm,minimum height=0.9cm,align=center},
+  arrow/.style={-{Stealth},thick}
+]
+\node[block,fill=lightblue] (raw) {Raw sensor\\signal};
+\node[block,fill=lightyellow,right=1.8cm of raw] (filter) {Low-pass\\filter};
+\node[block,fill=lightgreen,right=1.8cm of filter] (clean) {Conditioned\\signal};
+\draw[arrow] (raw)--(filter);
+\draw[arrow] (filter)--(clean);
+\end{tikzpicture}
+\end{center}
+
+\subsubsection{3. Isolation}
+
+Isolation electrically separates sections of a system while allowing the required signal or information to pass. It can be important where ground-potential differences or electrical safety considerations are present.
+
+\subsubsection{4. Level Shifting and Scaling}
+
+A signal may need to be shifted or scaled so that it lies within the allowed input range of the acquisition hardware.
+
+For example, a conditioning circuit may map a sensor output into a DAQ range such as 0--5 V.
+
+\subsubsection{5. Linearization}
+
+Some sensors have a nonlinear relationship between the measured quantity and the raw electrical output. Conditioning or software processing can be used to compensate for this nonlinearity.
+
+\subsubsection{6. Excitation}
+
+Some sensors require an external excitation source. Resistive sensors and bridge-based sensors are common examples. The excitation provides the electrical conditions needed for the sensor to produce a measurable response.
+
+\subsection{Instrumentation Amplifier: Why It Is Useful}
+
+Small differential sensor signals often need accurate amplification while rejecting common-mode interference. An instrumentation amplifier is commonly used for this type of measurement.
+
+\begin{center}
+\begin{tikzpicture}[
+  block/.style={rectangle,draw,thick,rounded corners,minimum width=3.0cm,minimum height=1cm,align=center},
+  arrow/.style={-{Stealth},thick}
+]
+\node[block,fill=lightblue] (sensor) {Differential\\sensor output};
+\node[block,fill=lightyellow,right=2cm of sensor] (amp) {Instrumentation\\amplifier};
+\node[block,fill=lightgreen,right=2cm of amp] (daq) {DAQ / ADC\\input};
+\draw[arrow] (sensor)--(amp);
+\draw[arrow] (amp)--(daq);
+\node[below=0.25cm of amp,align=center,font=\small] {high input impedance\\differential gain};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Noise and Interference}
+
+Real measurements contain unwanted components. Noise may originate from electronic components, electromagnetic interference, power systems, cables, grounding arrangements, or the measurement environment.
+
+A simple measurement model is:
+\[
+x_{measured}(t)=x_{signal}(t)+n(t),
+\]
+where $x_{signal}(t)$ is the desired signal and $n(t)$ represents unwanted noise/interference.
+
+Signal conditioning attempts to improve the quality of the useful signal before acquisition.
+
+\begin{notebox}
+\textbf{Do not confuse filtering with magic.} A filter can reduce unwanted frequency components, but it cannot recover information that has already been lost or compensate for every type of interference. Good wiring, grounding, sensor selection, shielding, and appropriate acquisition settings also matter.
+\end{notebox}
+
+\subsection{A Complete Sensor-to-Computer Example}
+
+Consider a temperature measurement system.
+
+\begin{enumerate}
+  \item The physical quantity is \textbf{temperature}.
+  \item A temperature sensor produces an electrical response.
+  \item Signal conditioning provides excitation if required and converts/scales the signal.
+  \item A filter may reduce unwanted noise.
+  \item The DAQ/ADC acquires the conditioned signal.
+  \item The computer receives the digital measurement.
+  \item Software converts the raw value into temperature units, displays the value, and can store the measurement.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[
+  block/.style={rectangle,draw,thick,rounded corners,minimum width=2.45cm,minimum height=0.9cm,align=center},
+  arrow/.style={-{Stealth},thick}
+]
+\node[block,fill=lightblue] (t) {Temperature};
+\node[block,fill=lightgreen,right=1.0cm of t] (s) {Temperature\\sensor};
+\node[block,fill=lightyellow,right=1.0cm of s] (c) {Conditioning};
+\node[block,fill=lightblue,right=1.0cm of c] (a) {ADC / DAQ};
+\node[block,fill=lightgreen,right=1.0cm of a] (p) {Software};
+\draw[arrow] (t)--(s);
+\draw[arrow] (s)--(c);
+\draw[arrow] (c)--(a);
+\draw[arrow] (a)--(p);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Connecting Week 1 to the Practical Sessions}
+
+The Week 1 practicals are designed to begin the software side of interfacing. The first practical introduces programming environments such as Python/LabVIEW UI, and the second focuses on generating, simulating, and plotting signals in software. This is useful because students can first understand signal behaviour without requiring a complete physical sensor and DAQ setup.
+
+\begin{keybox}
+\textbf{Simulation is still interfacing practice.} A simulated signal lets you learn how data are generated, represented, plotted, processed, and stored. Later practicals replace the simulated source with real sensors and acquisition hardware.
+\end{keybox}
+
+\subsection{Python: A Minimal Signal Example}
+
+The following illustrates the software idea without requiring hardware:
+
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0, 1, 1000)
+signal = np.sin(2 * np.pi * 5 * t)
+
+plt.plot(t, signal)
+plt.xlabel("Time (s)")
+plt.ylabel("Amplitude")
+plt.title("Simulated Sensor Signal")
+plt.grid(True)
+plt.show()
+\end{lstlisting}
+
+The important idea is not the particular programming language. It is the chain:
+\[
+\text{signal source} \rightarrow \text{samples} \rightarrow \text{software representation} \rightarrow \text{plot/analysis}.
+\]
+
+\section{Key Terms to Remember}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Term} & \textbf{Meaning} \\
+\midrule
+DAQ & Data Acquisition; collecting and converting/transferring measurement data for processing \\
+Sensor & Detects a physical quantity and provides a measurable response \\
+Transducer & Converts a physical quantity or form of energy into another form, often an electrical signal \\
+Signal conditioning & Modifies a sensor signal to make it suitable for measurement/acquisition \\
+Amplification & Increases signal magnitude using a gain \\
+Filtering & Reduces unwanted frequency components/noise \\
+Isolation & Electrically separates parts of a system while preserving required signal transfer \\
+Linearization & Compensates for nonlinear sensor response \\
+Excitation & Electrical supply used by sensors that require an external excitation source \\
+ADC & Analog-to-Digital Converter; converts sampled analog quantities into digital codes \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Quick Check Questions}
+
+\begin{enumerate}
+  \item What is the purpose of a data acquisition system?
+  \item Draw the basic signal chain from a physical quantity to a computer.
+  \item Why can a computer not normally measure temperature directly?
+  \item What is the difference between a sensor and a transducer?
+  \item Give four examples of physical quantities that can be measured using sensors.
+  \item What is signal conditioning?
+  \item Why might a sensor signal need amplification before reaching an ADC?
+  \item What is the purpose of a low-pass filter in a measurement system?
+  \item Why might electrical isolation be required in an instrumentation system?
+  \item What is sensor excitation? Give an example of a sensor that may require it.
+  \item Explain the difference between analog and digital signals.
+  \item Why is simulation useful before working with real DAQ hardware?
+  \item A sensor produces a very small voltage in a noisy environment. Name two signal-conditioning approaches that could help.
+  \item What happens to measurement quality if the sensor output is outside the input range of the DAQ hardware?
+  \item Explain the complete temperature-measurement chain from temperature to a displayed value on a computer.
+\end{enumerate}
+
+\section{Short Problems and Exercises}
+
+\subsection*{Problem 1: Gain}
+A sensor produces \SI{25}{mV}. A conditioning amplifier has a gain of 20. What is the ideal output voltage?
+
+\subsection*{Problem 2: Signal Chain}
+Draw a block diagram for a pressure measurement system containing a pressure transducer, signal conditioning, an ADC/DAQ stage, and a computer.
+
+\subsection*{Problem 3: Choosing Conditioning}
+A sensor output contains a desired slowly varying measurement together with high-frequency interference. Which basic filter type would be a sensible starting point, and why?
+
+\subsection*{Problem 4: Software Simulation}
+Generate a sinusoidal signal in Python with a frequency of 10 Hz, plot it for one second, and label the axes. Add a small amount of simulated noise and compare the clean and noisy signals.
+
+\section{Week 1 Summary}
+
+\begin{keybox}
+\textbf{Remember the complete idea:}
+
+\[
+\boxed{\text{Physical quantity}\rightarrow\text{Sensor/Transducer}\rightarrow\text{Conditioning}\rightarrow\text{DAQ/ADC}\rightarrow\text{Software}}
+\]
+
+A good interfacing engineer does not begin with the computer alone. The measurement starts in the physical world. The sensor creates an electrical representation, conditioning prepares it, acquisition converts/transfers it, and software turns the acquired data into something useful.
+\end{keybox}
+
+\section{Preview of Week 2}
+
+The next week moves from the foundations established here to \textbf{Analog-to-Digital Converters (ADC): architectures and sampling} and \textbf{DAQ hardware: modules, boards, and system design}. The Week 1 concepts of signal conditioning, sensor output, and the sensor-to-computer chain are therefore prerequisites for understanding the next stage of the course.
+
+\end{document}

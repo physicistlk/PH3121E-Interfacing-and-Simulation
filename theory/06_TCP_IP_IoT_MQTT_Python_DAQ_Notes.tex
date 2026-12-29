@@ -1,0 +1,583 @@
+% =====================================================================
+%  PH3121E -- Interfacing and Simulation
+%  Module 6 (Week 6) -- TCP/IP, IoT Protocols, LabVIEW & Python for DAQ
+%  Student Lecture Notes (Adapted for 12-Week Track)
+%
+%  Compile:  pdflatex week6_TCP_IP_IoT_LabVIEW_Python.tex  (twice)
+%  Class:    article, 10pt, A4.  Student Lecture Notes.
+%  Length:   1.5 h standard; 30-min stretch block for 2 h slots.
+% =====================================================================
+
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable, skins}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+% ---- colour palette ----
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accent2}{HTML}{2E7D32}
+\definecolor{warn}{HTML}{B45309}
+\definecolor{lightblue}{HTML}{E8F0FE}
+\definecolor{lightgreen}{HTML}{E8F5E9}
+\definecolor{lightyellow}{HTML}{FFF8E1}
+\definecolor{lightred}{HTML}{FFEBEE}
+\definecolor{lightgray}{HTML}{F5F5F5}
+
+% ---- teaching boxes ----
+\newtcolorbox{teachbox}[1][]{%
+  enhanced, breakable,
+  colback=lightblue, colframe=accent,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=accent,
+  title={#1}, arc=2mm, boxrule=0.5mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{saybox}{%
+  enhanced, breakable,
+  colback=lightgreen, colframe=accent2,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=accent2,
+  title={KEY EXPLANATION}, arc=2mm, boxrule=0.4mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{askbox}{%
+  enhanced, breakable,
+  colback=lightyellow, colframe=warn,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=warn,
+  title={CONCEPT CHECK}, arc=2mm, boxrule=0.4mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{demobox}{%
+  enhanced, breakable,
+  colback=lightred, colframe=warn,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=warn,
+  title={LAB DEMONSTRATION}, arc=2mm, boxrule=0.4mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{pitfall}{%
+  enhanced, breakable,
+  colback=lightgray, colframe=black!50,
+  fonttitle=\bfseries,
+  title={COMMON PITFALL}, arc=2mm, boxrule=0.3mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{stretchbox}{%
+  enhanced, breakable,
+  colback=lightyellow, colframe=warn,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=warn,
+  title={ADVANCED EXTENSION}, arc=2mm, boxrule=0.4mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{setupbox}{%
+  enhanced, breakable,
+  colback=lightgray, colframe=black!60,
+  fonttitle=\bfseries,
+  title={PRE-CLASS SETUP}, arc=2mm, boxrule=0.3mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{quickcheck}{%
+  enhanced, breakable,
+  colback=lightblue, colframe=accent,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=accent,
+  title={SELF-CHECK QUESTIONS}, arc=2mm, boxrule=0.4mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+% ---- timing command ----
+\newcommand{\timing}[2]{\noindent\textbf{\textcolor{accent}{#1\,--\,#2}} \par\medskip}
+
+% ---- code listing style ----
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{accent}\bfseries,
+  stringstyle=\color{accent2},
+  commentstyle=\color{warn}\itshape,
+  numbers=left, numberstyle=\tiny\color{gray},
+  numbersep=5pt, frame=single, framerule=0.3mm,
+  rulecolor=\color{black!30},
+  breaklines=true, showstringspaces=false,
+  language=Python, morekeywords={True,False,None,with,as}
+}
+
+% ---- header / footer ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small PH3121E -- Module 6: TCP/IP, IoT, LabVIEW \& Python}
+\fancyhead[R]{\small Lecture walkthrough v2.0}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% ---- section formatting ----
+\titleformat{\section}
+  {\Large\bfseries\color{accent}}{\thesection.}{0.5em}{}
+  [\vspace{-0.5em}\noindent\rule{\linewidth}{0.4pt}]
+\titleformat{\subsection}
+  {\large\bfseries\color{accent2!80!black}}{\thesubsection}{0.5em}{}
+
+% =====================================================================
+\title{
+  \vspace{-1cm}
+  {\Huge\bfseries PH3121E --- Interfacing \& Simulation}\\[0.3cm]
+  {\Large Module 6: TCP/IP, IoT Protocols, LabVIEW \& Python}\\[0.2cm]
+  {\large Lecture walkthrough -- Week 6}
+}
+\author{}
+\date{Semester 2026--27}
+% =====================================================================
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\begin{tabularx}{0.95\linewidth}{l X}
+\toprule
+\textbf{Course Outcomes} & CO3 (hardware \& code), CO4 (analysis \& simulation) \\
+\textbf{Length}           & 1.5 h (standard) + 30 min stretch for 2 h slot \\
+\textbf{Goal of the hour} & Students can sketch the TCP/IP stack for
+                            instrumentation, publish and subscribe to an MQTT
+                            topic, and explain when to use LabVIEW vs.\ Python. \\
+\textbf{You will need}   & A running MQTT broker on the instructor laptop
+                            (Mosquitto, port 1883), every student laptop with
+                            Python 3.10+ and \texttt{paho-mqtt} installed,
+                            LabVIEW installed (or a demo VI shown on screen). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vspace{0.3cm}
+\noindent\fbox{\parbox{0.97\linewidth}{\textbf{How to use this file.}
+Print it, bring it to class, teach from it.  Each block is timed and self-contained:
+\textit{setup $\to$ minute-by-minute $\to$ quick check $\to$ homework $\to$ stretch.}
+Skip the \textbf{STRETCH} box in a 1.5\,h slot.  Boxes are colour-coded so students
+glancing at a peer's copy instantly know what kind of content it is.}}
+\vspace{0.5cm}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{At a Glance}
+% =====================================================================
+
+\begin{center}
+\begin{tabularx}{\linewidth}{l l c X}
+\toprule
+\textbf{Block} & \textbf{Topic} & \textbf{Mins} & \textbf{Outcome} \\
+\midrule
+1 & TCP/IP for instrumentation (LXI) & 20 & Send a raw SCPI socket query \\
+2 & IoT / IIoT protocols (MQTT focus) & 25 & Publish \& subscribe in Python \\
+3 & Wireless protocols survey        & 20 & Match a use case to a wireless tech \\
+4 & LabVIEW in 60\,s + Python in 60\,s & 20 & Start a session in each \\
+5 & Close: quick check + homework     & 15 & Toolchain choice; install prep \\
+\midrule
+S & Stretch (2 h slot only)           & 30 & Live publish/subscribe lab \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\section{Pre-Class Setup}
+% =====================================================================
+
+% =====================================================================
+\section{Block 1 --- TCP/IP for Instrumentation  (0:00--0:20)}
+% =====================================================================
+
+\timing{0:00}{0:07}
+\textbf{The stack, stripped.}  Don't recite the OSI model.  Show only the
+four layers students need for the rest of the course.
+
+\begin{center}
+\begin{tabular}{c l l}
+\toprule
+\textbf{Layer} & \textbf{What lives here} & \textbf{DA-relevant examples} \\
+\midrule
+Application  & SCPI, HTTP, MQTT, Modbus, OPC-UA & \texttt{*IDN?}, REST API \\
+Transport    & TCP, UDP                          & reliable vs.\ fire-and-forget \\
+Internet     & IP                                & addressing, routing \\
+Link         & Ethernet, Wi-Fi                   & PHY, MAC \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{saybox}
+\emph{``Don't memorise seven layers.  Memorise four.  For the rest of the
+course, when I say ``the bus'', you will know which of these four layers
+to look at.''}
+\end{saybox}
+
+\timing{0:07}{0:15}
+\textbf{LXI.}  Define it.  Show the typical instrument back panel.
+
+\begin{quote}
+\textbf{LXI} (LAN eXtensions for Instrumentation) is the standard for
+Ethernet-equipped instruments.  Same SCPI commands as GPIB, but on TCP
+port 5025 (raw socket) or 502 (Modbus TCP).
+\end{quote}
+
+\begin{lstlisting}
+import socket
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+s.connect(('192.168.1.50', 5025))
+s.sendall(b'*IDN?\n')
+print(s.recv(1024).decode())
+s.close()
+\end{lstlisting}
+
+\begin{demobox}
+\textbf{Optional live demo.}  If you have an Ethernet-equipped instrument
+in the lab, run the snippet above.  Spend 90 seconds.  If not, just show
+the code on the slide; the picture in their head is what matters.
+\end{demobox}
+
+\timing{0:15}{0:20}
+\textbf{TCP vs.\ UDP.}  One minute.  Two sentences.
+
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{TCP}: connection-oriented, guaranteed delivery, ordered.
+        Default choice for commands and most data.
+  \item \textbf{UDP}: connectionless, no handshake, lossy.  Use for
+        streaming where occasional loss is acceptable (audio, video, some
+        high-rate sensor telemetry).
+\end{itemize}
+
+% =====================================================================
+\section{Block 2 --- IoT / IIoT Protocols  (0:20--0:45)}
+% =====================================================================
+
+\timing{0:20}{0:25}
+\textbf{IoT vs.\ IIoT.}  One sentence each.
+
+\begin{saybox}
+\emph{``IoT is consumer / smart-home.  Your watch talking to your phone.
+IIoT is factory: a vibration sensor on a 500\,kW motor talking to a cloud
+dashboard.  Same idea, different reliability, security and lifetime
+requirements.''}
+\end{saybox}
+
+\timing{0:25}{0:45}
+\textbf{MQTT.}  The workhorse.  Spend 15 of the 20 minutes here.
+
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Broker} (server): Mosquitto, HiveMQ, AWS IoT Core, Azure IoT Hub.
+  \item \textbf{Topics} (hierarchical strings): e.g.\ \texttt{factory/line1/motor1/temp}.
+  \item \textbf{QoS}:
+    \begin{itemize}
+      \item 0 -- at most once (fire-and-forget).
+      \item 1 -- at least once (acknowledged; may duplicate).
+      \item 2 -- exactly once (4-step handshake; expensive).
+    \end{itemize}
+  \item \textbf{Publish / subscribe}, not request / response.
+    Decouples sender and receiver; many-to-many is natural.
+\end{itemize}
+
+\begin{demobox}
+\textbf{Live broker demo.}  On the projector, two terminals side by side.
+Left: \texttt{mosquitto\_sub -h localhost -t class/demo -v}.  Right:
+\texttt{mosquitto\_pub -h localhost -t class/demo -m "hello"}.  Show the
+message appearing in the subscriber.  60 seconds.
+\end{demobox}
+
+\textbf{Python with \texttt{paho-mqtt}.}
+\begin{lstlisting}
+import paho.mqtt.client as mqtt
+client = mqtt.Client()
+client.connect("broker.hivemq.com", 1883)       # public broker
+client.publish("lab/sensor1/temp", payload="23.5", qos=1)
+\end{lstlisting}
+
+\timing{0:45}{0:50}
+\textbf{Other protocols -- quick tour.}  Walk the names without deep
+diving.  Each is a sentence.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Protocol} & \textbf{One-line description} \\
+\midrule
+CoAP          & REST-like over UDP for constrained devices ($<$100\,KB RAM). \\
+HTTP / REST   & JSON APIs on most modern instruments; easy with \texttt{curl}, \texttt{requests}. \\
+Modbus TCP    & Industrial standard; register-based; port 502. \\
+OPC-UA        & Modern industrial interoperability; secure, platform-independent, replaces OPC-DA. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{askbox}
+\emph{``Your instrument publishes one temperature reading per second to
+ten dashboards.  HTTP, MQTT, or CoAP?  Why?''}  \\
+Take 2--3 answers, then synthesise: HTTP is fine for one-to-one; MQTT is
+\emph{designed} for one-to-many with low overhead.  CoAP only if the
+device is battery-constrained and UDP is acceptable.
+\end{askbox}
+
+% =====================================================================
+\section{Block 3 --- Wireless Protocols Survey  (0:50--1:10)}
+% =====================================================================
+
+\timing{0:50}{0:55}
+\textbf{The trade-off space.}  Anchor it.
+
+\begin{saybox}
+\emph{``Pick a wireless protocol by answering four questions: how far, how
+much data, how much power, and what's the existing infrastructure?  The
+table on the screen is your cheat sheet.''}
+\end{saybox}
+
+\timing{0:55}{1:10}
+\textbf{Five protocols.}  Walk the table; pick two for live questions.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{l c c l X}
+\toprule
+\textbf{Protocol} & \textbf{Range} & \textbf{Power} & \textbf{Data rate} & \textbf{Use} \\
+\midrule
+Wi-Fi (802.11)        & \textasciitilde 50\,m   & High    & 10--1000\,Mbps  & Video, fast data, ESP32 projects \\
+BLE                   & \textasciitilde 10\,m   & Very low& \textasciitilde 1\,Mbps & Wearables, handhelds \\
+Zigbee (802.15.4)     & \textasciitilde 100\,m  & Low     & 250\,kbps       & Building mesh automation \\
+LoRa / LoRaWAN        & km                       & Very low& 0.3--50\,kbps  & Agriculture, smart cities, remote \\
+Cellular (NB-IoT / 4G) & km+                     & Medium  & kbps--Mbps     & Asset tracking, fleet, subscription \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Live mapping exercise.}  Call out three scenarios; students pick
+a protocol.
+
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Cow collar} on a free-range herd, 5\,km from the farm.
+        $\to$ LoRa (km range, very low power, low data rate fits a once-a-day
+        ping).
+  \item \textbf{Smart meter} in a basement, must report every 15\,min to
+        the utility.  $\to$ NB-IoT (existing cellular coverage, low power,
+        pays subscription per device).
+  \item \textbf{Building automation:} 200 light switches and sensors in
+        one office tower.  $\to$ Zigbee (mesh, low power, mesh healing
+        when a node drops).
+\end{itemize}
+
+\begin{pitfall}
+Students pick Wi-Fi for everything.  Counter-example: 1000 battery-powered
+soil-moisture sensors on a farm.  Wi-Fi would drain each battery in days;
+LoRa lasts years.
+\end{pitfall}
+
+% =====================================================================
+\section{Block 4 --- LabVIEW in 60\,s + Python in 60\,s  (1:10--1:30)}
+% =====================================================================
+
+\timing{1:10}{1:20}
+\textbf{LabVIEW.}  Show a screenshot of a simple front panel + block
+diagram.  Do not open LabVIEW live unless you have time to recover from
+crashes.
+
+\begin{teachbox}[LabVIEW in 60\,s]
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Front Panel} = the user interface (knobs, graphs, LEDs, buttons).
+  \item \textbf{Block Diagram} = the program; graphical ``wires'' carry data.
+  \item \textbf{Dataflow}, not control flow: a node executes when all its
+        inputs are valid.  No ``line 5'' in LabVIEW.
+  \item \textbf{VI} = Virtual Instrument.  SubVIs are functions.  Loops,
+        arrays, clusters, DAQmx API, signal processing are built in.
+  \item Why use it: rapid GUI for hardware, parallel execution for free,
+        best-in-class NI DAQ integration.
+\end{itemize}
+\end{teachbox}
+
+\timing{1:20}{1:30}
+\textbf{Python for DAQ.}  Show the library list; one line per library.
+
+\begin{teachbox}[Python for DAQ in 60\,s]
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Hardware access:} \texttt{pyvisa}, \texttt{pyserial},
+        \texttt{smbus2}, \texttt{spidev}, \texttt{nidaqmx},
+        \texttt{opencv-python}.
+  \item \textbf{Analysis:} \texttt{numpy}, \texttt{scipy}, \texttt{pandas}.
+  \item \textbf{Visualisation:} \texttt{matplotlib}, \texttt{plotly}.
+  \item \textbf{IoT:} \texttt{paho-mqtt}, \texttt{requests}.
+  \item \textbf{Security:} \texttt{cryptography}.
+  \item Why use it: free, open-source, huge ecosystem, runs on
+        Windows / Linux / Raspberry Pi.
+\end{itemize}
+\end{teachbox}
+
+\begin{teachbox}[The dual-track rule]
+This course uses \emph{both}.  LabVIEW is best for rapid DAQ GUI work
+and tight NI hardware integration.  Python is best for scripting, open
+hardware, ML, and the cloud.  When in doubt: LabVIEW for the front panel
++ DAQ, Python for the analysis pipeline and the cloud side.
+\end{teachbox}
+
+% =====================================================================
+\section{Block 5 --- Close, Quick Check, Homework  (1:30--1:30)}
+% =====================================================================
+
+\begin{quickcheck}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item Match each protocol to its port:
+        \begin{tabular}{l l}
+        Modbus TCP & \rule{2cm}{0.4pt} \\
+        SCPI raw socket & \rule{2cm}{0.4pt} \\
+        MQTT (default) & \rule{2cm}{0.4pt} \\
+        \end{tabular}
+        (502, 5025, 1883)
+  \item MQTT is request/response.  True or false?  \\
+        (False -- it is publish/subscribe, with a broker in the middle.)
+  \item LabVIEW executes top-to-bottom like C.  True or false?  \\
+        (False -- dataflow; a node runs when its inputs are valid.)
+  \item Pick a wireless protocol and justify it: a soil-moisture sensor
+        on a farm 3\,km from the farmhouse, battery-powered, 1 reading
+        per hour.  \\
+        (LoRa / LoRaWAN: km range, very low power, low data rate fits
+        the 1/hour cadence.)
+\end{enumerate}
+\end{quickcheck}
+
+\noindent\textbf{Homework (due next class).}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Install / verify} LabVIEW and Python 3.10+ on your laptop.
+  \item \textbf{Install / verify} \texttt{pip install paho-mqtt pyvisa
+        pyserial}.
+  \item \textbf{Run} \texttt{pyvisa-shell}, then \texttt{list}.  If you
+        have no hardware, open NI-MAX and add a simulated NI-DAQmx device.
+  \item \textbf{Read} a one-page summary on the LMS of MQTT QoS levels.
+        In 3 sentences, explain why QoS~2 is rarely used in sensor
+        networks.
+\end{itemize}
+
+% =====================================================================
+\section{Stretch Block --- Live Publish/Subscribe Lab  (1:30--2:00)}
+% =====================================================================
+
+\begin{stretchbox}
+\textbf{Use only if you have a 2-hour slot.}  Every student laptop is a
+client; the instructor laptop is the broker.
+
+\textbf{What you do (20 minutes).}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item Each student connects to the broker and publishes a random
+        temperature to \texttt{class/laptopNN/temp} every second.
+  \item Open a Python script on the instructor laptop that subscribes to
+        \texttt{class/+/temp} and plots all incoming values in real time
+        with \texttt{matplotlib.animation}.
+  \item Stop one student's publisher; the line on the plot freezes (it
+        is not interpolating).  Discuss the difference between QoS~0
+        (loss is invisible) and QoS~1 (the broker tells you it received).
+  \item Try subscribing with QoS~2.  Notice the latency.
+\end{enumerate}
+
+\textbf{Discussion prompts.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Why do we use \texttt{class/+/temp} instead of \texttt{class/*}?
+        (Wildcards; \texttt{+} matches one level, \texttt{\#} matches many.)
+  \item What happens if the broker crashes?  (Subscribers reconnect, but
+        no messages are buffered by default; this is why persistence +
+        QoS~1 is the default for real systems.)
+  \item How is MQTT different from a database?  (No persistence without
+        effort; no query language; pure push.  You usually combine MQTT
+        with InfluxDB or similar.)
+\end{itemize}
+
+\textbf{Why this works.}  Watching 30 students' laptops all appear on one
+plot is a visceral way to learn publish/subscribe.  Students who never
+quite understood ``broker in the middle'' understand it after this.
+\end{stretchbox}
+
+% =====================================================================
+\section{Appendix --- One-Page Cheat Sheet for the Lecturer}
+% =====================================================================
+
+\begin{teachbox}[Key numbers to keep on hand]
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item SCPI raw socket: TCP port 5025.
+  \item Modbus TCP: port 502.
+  \item MQTT default: 1883 (plain), 8883 (TLS).
+  \item CoAP: UDP port 5683.
+  \item HTTP: 80 (plain), 443 (TLS).
+  \item TCP vs.\ UDP: TCP = connection, guaranteed; UDP = connectionless, lossy.
+  \item Wi-Fi range: \textasciitilde 50\,m.  BLE: 10\,m.  Zigbee: 100\,m.
+        LoRa: km.  NB-IoT: km+ with cellular coverage.
+  \item pyVISA: \texttt{ResourceManager().open\_resource(...)} works for
+        GPIB, USB-TMC, TCPIP, ASRL.
+\end{itemize}
+\end{teachbox}
+
+\begin{teachbox}[Whiteboard plan (5-min prep)]
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item Top: 4-layer TCP/IP stack (Application / Transport / Internet / Link).
+  \item Upper-left: MQTT diagram (publisher $\to$ broker $\to$ subscriber).
+  \item Upper-right: wireless protocol table.
+  \item Lower-left: LabVIEW front-panel vs.\ block-diagram screenshot.
+  \item Lower-right: the Python library list, grouped by job.
+\end{enumerate}
+\end{teachbox}
+
+\begin{teachbox}[If you are running short on time]
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Cut Block~3 (wireless) to 5 minutes; mention only Wi-Fi vs.\ LoRa
+        and the trade-off.
+  \item Skip the live MQTT demo; show the \texttt{mosquitto\_pub} /
+        \texttt{mosquitto\_sub} commands on the slide and the students
+        can run them in the homework.
+  \item Defer the LabVIEW/Python deep dives to a take-home reading list.
+\end{itemize}
+\end{teachbox}
+
+\begin{teachbox}[If you are running ahead of time]
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Show a real OPC-UA server (e.g.\ open62541 or the
+        Prosys OPC-UA simulator); connect with a Python client using
+        \texttt{asyncua}; read a tag.  5 minutes.
+  \item Discuss LwM2M (lightweight M2M) for cellular IoT; same
+        publish/subscribe idea, different transport.
+  \item Briefly mention time-series databases (InfluxDB, TimescaleDB) and
+        why they pair with MQTT.
+\end{itemize}
+\end{teachbox}
+
+\begin{teachbox}[Linking forward to Week 7]
+We have covered the data plane: TCP/IP, IoT protocols, the two software
+toolchains.  Week~7 adds the ``intelligence'' and ``trust'' planes: smart
+sensors (HART, 4--20\,mA), data security (TLS, certificates, the Purdue
+model), and the security mindset.  Same decision-matrix thinking, this
+time with adversaries in the picture.
+\end{teachbox}
+
+\end{document}

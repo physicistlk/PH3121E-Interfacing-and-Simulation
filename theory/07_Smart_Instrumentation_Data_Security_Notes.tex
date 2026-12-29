@@ -1,0 +1,645 @@
+% =====================================================================
+%  PH3121E -- Interfacing and Simulation
+%  Module 7 (Week 7) -- Smart Instrumentation & Data Security
+%  Student Lecture Notes (Adapted for 12-Week Track)
+%
+%  Compile:  pdflatex week7_smart_instrumentation_security.tex  (twice)
+%  Class:    article, 10pt, A4.  Student Lecture Notes.
+%  Length:   1.5 h standard; 30-min stretch block for 2 h slots%  Note:    Last theory week before midsem.  Week 8 is review + exam.
+% =====================================================================
+
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable, skins}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+% ---- colour palette ----
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accent2}{HTML}{2E7D32}
+\definecolor{warn}{HTML}{B45309}
+\definecolor{lightblue}{HTML}{E8F0FE}
+\definecolor{lightgreen}{HTML}{E8F5E9}
+\definecolor{lightyellow}{HTML}{FFF8E1}
+\definecolor{lightred}{HTML}{FFEBEE}
+\definecolor{lightgray}{HTML}{F5F5F5}
+
+% ---- teaching boxes ----
+\newtcolorbox{teachbox}[1][]{%
+  enhanced, breakable,
+  colback=lightblue, colframe=accent,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=accent,
+  title={#1}, arc=2mm, boxrule=0.5mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{saybox}{%
+  enhanced, breakable,
+  colback=lightgreen, colframe=accent2,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=accent2,
+  title={KEY EXPLANATION}, arc=2mm, boxrule=0.4mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{askbox}{%
+  enhanced, breakable,
+  colback=lightyellow, colframe=warn,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=warn,
+  title={CONCEPT CHECK}, arc=2mm, boxrule=0.4mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{demobox}{%
+  enhanced, breakable,
+  colback=lightred, colframe=warn,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=warn,
+  title={LAB DEMONSTRATION}, arc=2mm, boxrule=0.4mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{pitfall}{%
+  enhanced, breakable,
+  colback=lightgray, colframe=black!50,
+  fonttitle=\bfseries,
+  title={COMMON PITFALL}, arc=2mm, boxrule=0.3mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{stretchbox}{%
+  enhanced, breakable,
+  colback=lightyellow, colframe=warn,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=warn,
+  title={ADVANCED EXTENSION}, arc=2mm, boxrule=0.4mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{setupbox}{%
+  enhanced, breakable,
+  colback=lightgray, colframe=black!60,
+  fonttitle=\bfseries,
+  title={PRE-CLASS SETUP}, arc=2mm, boxrule=0.3mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\newtcolorbox{quickcheck}{%
+  enhanced, breakable,
+  colback=lightblue, colframe=accent,
+  fonttitle=\bfseries\color{white},
+  coltitle=white, colbacktitle=accent,
+  title={SELF-CHECK QUESTIONS}, arc=2mm, boxrule=0.4mm,
+  left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+% ---- timing command ----
+\newcommand{\timing}[2]{\noindent\textbf{\textcolor{accent}{#1\,--\,#2}} \par\medskip}
+
+% ---- code listing style ----
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{accent}\bfseries,
+  stringstyle=\color{accent2},
+  commentstyle=\color{warn}\itshape,
+  numbers=left, numberstyle=\tiny\color{gray},
+  numbersep=5pt, frame=single, framerule=0.3mm,
+  rulecolor=\color{black!30},
+  breaklines=true, showstringspaces=false,
+  language=Python, morekeywords={True,False,None,with,as}
+}
+
+% ---- header / footer ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small PH3121E -- Module 7: Smart Instr.\ \& Security}
+\fancyhead[R]{\small Lecture walkthrough v2.0}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% ---- section formatting ----
+\titleformat{\section}
+  {\Large\bfseries\color{accent}}{\thesection.}{0.5em}{}
+  [\vspace{-0.5em}\noindent\rule{\linewidth}{0.4pt}]
+\titleformat{\subsection}
+  {\large\bfseries\color{accent2!80!black}}{\thesubsection}{0.5em}{}
+
+% =====================================================================
+\title{
+  \vspace{-1cm}
+  {\Huge\bfseries PH3121E --- Interfacing \& Simulation}\\[0.3cm]
+  {\Large Module 7: Smart Instrumentation \& Data Security}\\[0.2cm]
+  {\large Lecture walkthrough -- Week 7 (last theory week before midsem)}
+}
+\author{}
+\date{Semester 2026--27}
+% =====================================================================
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\begin{tabularx}{0.95\linewidth}{l X}
+\toprule
+\textbf{Course Outcomes} & CO3 (hardware \& code), CO5 (real-world application) \\
+\textbf{Length}           & 1.5 h (standard) + 30 min stretch for 2 h slot \\
+\textbf{Goal of the hour} & Students can recognise a smart sensor, sketch
+                            the HART layered signal, name the four DAQ
+                            security threats and the matching defences, and
+                            draw the Purdue model from memory. \\
+\textbf{You will need}   & Projector, slide deck with HART FSK waveform,
+                            Purdue model diagram, a working MQTT broker with
+                            TLS if running the stretch block. \\
+\textbf{Next week}        & Week 8 -- midsem review (0:45) + 1.5\,h exam. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vspace{0.3cm}
+\noindent\fbox{\parbox{0.97\linewidth}{\textbf{How to use this file.}
+Print it, bring it to class, teach from it.  Each block is timed and self-contained:
+\textit{setup $\to$ minute-by-minute $\to$ quick check $\to$ homework $\to$ stretch.}
+Skip the \textbf{STRETCH} box in a 1.5\,h slot.  This is the last theory week
+before the midsem; the homework is heavier than usual because Week~8 is the
+exam, not a teaching session.}}
+\vspace{0.5cm}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{At a Glance}
+% =====================================================================
+
+\begin{center}
+\begin{tabularx}{\linewidth}{l l c X}
+\toprule
+\textbf{Block} & \textbf{Topic} & \textbf{Mins} & \textbf{Outcome} \\
+\midrule
+1 & Smart sensors: from analog to intelligent & 20 & Place any sensor on the 3-step ladder \\
+2 & HART: 4--20\,mA + FSK                   & 15 & Sketch the layered signal \\
+3 & Data security: threats + defences         & 25 & Match each threat to a control \\
+4 & Case study: Purdue model + secure DAQ     & 20 & Draw Levels 0--5 from memory \\
+5 & Close + exam-prep homework                & 20 & Targeted revision, not new content \\
+\midrule
+S & Stretch (2 h slot only)                   & 30 & TLS handshake with Mosquitto + openssl \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\section{Pre-Class Setup}
+% =====================================================================
+
+% =====================================================================
+\section{Block 1 --- Smart Sensors  (0:00--0:20)}
+% =====================================================================
+
+\timing{0:00}{0:05}
+\textbf{Warm-up.}  Cold-call 3 students: ``Pick any sensor in the lab.  Is
+it analog, smart, or intelligent?  How do you know?''
+
+\timing{0:05}{0:10}
+\textbf{Define the three levels.}  Draw the ladder on the board.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+\textbf{Level} & \textbf{What it does} & \textbf{Example} \\
+\midrule
+\textbf{Traditional} & One physical variable $\to$ analog output only & RTD $\to$ 4--20\,mA \\
+\textbf{Smart}        & Adds on-board $\mu$P, memory, digital comms, self-diagnostics & Smart pressure transmitter \\
+\textbf{Intelligent}  & Reconfigures on the fly; on-board PID & Fieldbus valve positioner with PID \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{saybox}
+\emph{``The traditional sensor is dumb.  The smart sensor has a brain.
+The intelligent sensor has a brain and \emph{policy} --- it can decide
+to change its own behaviour based on what it sees.''}
+\end{saybox}
+
+\timing{0:10}{0:20}
+\textbf{Features that make a sensor ``smart''.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Digital communication on the same pair as the analog signal
+        (HART, see Block~2).
+  \item \textbf{Multi-variable} transmission from one device
+        (e.g.\ $\Delta P$ + static pressure + temperature from one
+        differential-pressure transmitter, giving you flow).
+  \item Remote configuration and diagnostics from the control room.
+  \item \textbf{Device Descriptor} (DD) file: an EDDL or FDI file that
+        tells the host how to talk to it.
+  \item Built-in PID in higher-end fieldbus devices.
+\end{itemize}
+
+\begin{pitfall}
+Students equate ``smart'' with ``expensive''.  In practice, a \$200 smart
+pressure transmitter saves you a calibration visit per year; the
+payback is months.  Smart is the default for new installations.
+\end{pitfall}
+
+% =====================================================================
+\section{Block 2 --- HART Protocol  (0:20--0:35)}
+% =====================================================================
+
+\timing{0:20}{0:25}
+\textbf{Why HART exists.}  The retrofit problem.
+
+\begin{quote}
+\textbf{HART} (Highway Addressable Remote Transducer) is a hybrid
+protocol: analog 4--20\,mA carries the \emph{primary variable};
+\textbf{FSK} (Frequency Shift Keying) is superimposed on the same wire
+pair to carry \emph{secondary data} (calibration, diagnostics, multi-
+variable).
+\end{quote}
+
+\begin{saybox}
+\emph{``HART was invented in the 1980s for one reason: every plant in
+the world has miles of 4--20\,mA wiring, and replacing it for a digital
+fieldbus would cost more than the plant.  HART lets you keep the
+wires, gain the digital features.  30+ years later, it is still the
+dominant industrial protocol on earth.''}
+\end{saybox}
+
+\timing{0:25}{0:32}
+\textbf{The FSK physical layer.}  Numbers on the board; students copy.
+
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{1200\,Hz} = Logic 1.
+  \item \textbf{2200\,Hz} = Logic 0.
+  \item Average DC value remains 4--20\,mA, so the analog control loop
+        is unaffected.
+  \item Bit rate: 1200\,bps.  Slow, but cheap and bullet-proof.
+  \item Master-slave; one master (or two with burst mode).
+\end{itemize}
+
+Sketch the layered signal on the board.  Show a 12\,mA DC with a
+1200/2200\,Hz wiggle on top.  Amplitude of the wiggle: about
+$\pm 0.5$\,mA peak.
+
+\begin{demobox}
+\textbf{Audio demo.}  If you have a HART handheld or a phone with a
+HART modem app, play the 1200/2200\,Hz tone into a 4--20\,mA loop.
+Or just play the two tones from a tone generator; the class hears
+the difference between a logic 0 and a logic 1.
+\end{demobox}
+
+\timing{0:32}{0:35}
+\textbf{Command structure.}  Three classes, three numbers.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{l c X}
+\toprule
+\textbf{Class} & \textbf{Range} & \textbf{Examples} \\
+\midrule
+Universal           & 0--30   & Read tag, PV, range, damping \\
+Common Practice     & 32--127 & Calibration, reset, self-test \\
+Device-Specific     & 128--253 & Manufacturer-specific \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Use case.}  Calibrate a smart pressure transmitter in the field
+using a HART handheld communicator \emph{without} breaking the 4--20\,mA
+loop.  The control room never sees the bump.
+
+% =====================================================================
+\section{Block 3 --- Data Security  (0:35--1:00)}
+% =====================================================================
+
+\timing{0:35}{0:40}
+\textbf{Why this is in a DAQ course.}  Anchor the motivation.
+
+\begin{saybox}
+\emph{``The first six weeks were about getting the bits from the sensor
+to the computer.  The question we ignored: who else can read or change
+those bits?  In a pharma plant, an attacker who fakes a temperature
+reading can destroy a batch worth \$.  In a power plant, a fake pressure
+reading can rupture a pipeline.  This is not theoretical --- Stuxnet,
+Ukraine 2015, Colonial Pipeline.  DAQ security is engineering, not IT.''}
+\end{saybox}
+
+\timing{0:40}{0:50}
+\textbf{Threat model.}  Walk the four; give a one-line example for each.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+\textbf{Threat} & \textbf{What it is} & \textbf{Concrete example} \\
+\midrule
+Eavesdropping  & Sniff traffic in transit          & Read trade-secret process data off Wi-Fi \\
+Man-in-the-Middle (MitM) & Sit between sensor and server, alter messages & Change ``23.5\,\textdegree C'' to ``93.5\,\textdegree C'' in flight \\
+Spoofing       & Inject fake data as if from a real sensor & False pressure reading causes a valve to over-pressure \\
+Denial of Service (DoS)  & Flood the network so real data can't get through & Mirai botnet on unsecured cameras \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{askbox}
+\emph{``What is the worst that can happen if an attacker fakes a
+\emph{pressure} reading on a chemical reactor?''}  \\
+Take 2--3 answers.  Land on: over-pressure $\to$ relief valve opens
+$\to$ lost batch; or worse, the \emph{safety system} is fed a fake
+``all fine'' reading $\to$ rupture.
+\end{askbox}
+
+\timing{0:50}{1:00}
+\textbf{Defences.}  Match to threats; one line each.
+
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Encryption in transit:} TLS (TCP), DTLS (UDP).  Stops
+        eavesdropping; basis for everything else.
+  \item \textbf{Authentication:} username/password, API keys, X.509
+        certificates (mTLS for MQTT and OPC-UA).  Stops spoofing.
+  \item \textbf{Integrity:} HMAC, digital signatures.  Stops MitM
+        message tampering.
+  \item \textbf{DoS protection:} rate-limiting, network segmentation,
+        firewalls.  Stops DoS.
+  \item \textbf{Network design:} VLANs, DMZ, air-gap, Purdue model.
+        Limits blast radius if something is breached.
+  \item \textbf{Edge hardening:} secure boot, encrypted storage, HSM.
+        Stops physical / firmware attacks.
+\end{itemize}
+
+\begin{lstlisting}
+import paho.mqtt.client as mqtt
+client = mqtt.Client()
+client.tls_set(ca_certs="ca.crt", certfile="client.crt", keyfile="client.key")
+client.connect("secure-broker.example.com", 8883)   # TLS, not 1883
+\end{lstlisting}
+
+\begin{pitfall}
+``We use MQTT'' is not a security claim.  Plain MQTT on port 1883 is
+unencrypted, unauthenticated.  You must \emph{explicitly} add TLS
+(port 8883) and credentials.  Check this on every project.
+\end{pitfall}
+
+% =====================================================================
+\section{Block 4 --- Purdue Model + Case Study  (1:00--1:20)}
+% =====================================================================
+
+\timing{1:00}{1:05}
+\textbf{The Purdue model.}  Draw the levels on the board, top to bottom.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{c l X}
+\toprule
+\textbf{Level} & \textbf{Name} & \textbf{What lives here} \\
+\midrule
+5 & Enterprise / Cloud       & Email, ERP, business systems \\
+4 & Site operations          & Historians, batch reports \\
+3 & Site manufacturing       & Manufacturing execution systems (MES) \\
+2 & Supervisory              & SCADA, HMI \\
+1 & Local control            & PLCs, RTUs \\
+0 & Physical process         & Sensors, actuators, motors \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{saybox}
+\emph{``The Purdue model is a vertical-segregation model.  Each level
+only talks to the levels next to it.  A sensor at Level 0 should never
+have a direct route to the internet at Level 5.  When this rule is
+broken, you get Stuxnet.''}
+\end{saybox}
+
+\timing{1:05}{1:15}
+\textbf{The secure DAQ architecture.}  Draw the block diagram on the
+board, left to right.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm,>=stealth,every node/.style={font=\small}]
+\node[draw,fill=accent!15,minimum width=1.8cm,minimum height=0.8cm] (s)  {Field sensors};
+\node[draw,fill=accent!15,minimum width=2.0cm,minimum height=0.8cm,right=of s]  (e)  {Edge gateway};
+\node[draw,fill=accent!15,minimum width=2.0cm,minimum height=0.8cm,right=of e]  (f)  {DMZ firewall};
+\node[draw,fill=accent!15,minimum width=2.2cm,minimum height=0.8cm,right=of f]  (c)  {Cloud / SCADA};
+\draw[->,thick] (s)--(e); \draw[->,thick] (e)--(f); \draw[->,thick] (f)--(c);
+\node[below=0.3cm of e,font=\footnotesize] {TLS, mTLS};
+\node[below=0.3cm of f,font=\footnotesize] {VPN / VLAN};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Layered controls.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Edge gateway:} terminate field protocols (Modbus, HART),
+        buffer and time-stamp, re-emit as MQTT over TLS to the cloud.
+  \item \textbf{DMZ firewall:} \emph{never} let the field network talk
+        directly to the corporate network; route through a DMZ.
+  \item \textbf{Cloud / SCADA:} historian, dashboard, alerting; the
+        only place that holds long-term data.
+  \item \textbf{Air-gap option:} the most secure plants run the control
+        network completely isolated from the internet.  Data leaves via
+        a one-way diode or manual USB transfer.
+\end{itemize}
+
+\timing{1:15}{1:20}
+\textbf{Pharma 21 CFR Part 11 quick sketch.}  Real-world anchor.
+
+\begin{askbox}
+\emph{``You are designing a DAQ system for a \emph{pharmaceutical} plant.
+FDA 21 CFR Part 11 applies: every data point must be auditable.  Name
+three technical controls you would implement.''}  \\
+Expected answers: audit trails (who read what, when); user
+authentication and role-based access; encrypted storage; checksums on
+data files; time-stamping with NTP; write-once storage.
+\end{askbox}
+
+% =====================================================================
+\section{Block 5 --- Close + Exam-Prep Homework  (1:20--1:30)}
+% =====================================================================
+
+\textbf{Where we are.}  This is the last theory lecture before the
+midsem.  The next 1.5\,h is a structured review (rapid-fire definitions
++ three worked problems) followed by the exam itself.
+
+\begin{quickcheck}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item Match the HART frequencies to the logic levels: 1200\,Hz = \rule{1cm}{0.4pt},
+        2200\,Hz = \rule{1cm}{0.4pt}.
+  \item Match each threat to a defence:
+        \begin{tabular}{l l}
+        Eavesdropping & \rule{3cm}{0.4pt} \\
+        MitM tampering & \rule{3cm}{0.4pt} \\
+        Spoofing        & \rule{3cm}{0.4pt} \\
+        DoS             & \rule{3cm}{0.4pt} \\
+        \end{tabular}
+        (TLS, HMAC, certificates, rate-limit)
+  \item Name the Purdue levels 0, 1, 2, 5.
+  \item Why is plain MQTT on port 1883 not ``secure''?  (No TLS, no
+        auth by default.)
+\end{enumerate}
+\end{quickcheck}
+
+\noindent\textbf{Exam-prep homework (this is the Week 7 homework, due
+before the Week 8 review).}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{One page of definitions.}  Write a one-sentence definition
+        for each of: transducer, signal conditioning, Nyquist rate,
+        Wheatstone quarter-bridge, RS-485 termination, SPI signals, I\textsuperscript{2}C
+        pull-up, MQTT QoS levels (0/1/2), HART FSK frequencies, TLS vs.\
+        DTLS, Purdue Level 2.  Hand-write; the act of writing is the
+        point.
+  \item \textbf{Two worked problems} from the Week 8 review sheet
+        (distributed today; see appendix).
+  \item \textbf{Reading.}  Pick ONE of: Stuxnet, Ukraine 2015 power
+        grid, Colonial Pipeline, Oldsmar water treatment.  Write a
+        half-page: what was the attack vector; how would better DAQ
+        security have helped.  Bring to the Week 8 review.
+  \item \textbf{Install} the course Python environment and bring your
+        laptop to the Week 8 review (we will use it for the exam
+        laptop check).
+\end{itemize}
+
+% =====================================================================
+\section{Stretch Block --- TLS Handshake Live  (1:30--2:00)}
+% =====================================================================
+
+\begin{stretchbox}
+\textbf{Use only if you have a 2-hour slot.}  Bring the instructor laptop
+to the projector; students watch on screen.  Total time: 25--30 minutes.
+
+\textbf{What you do.}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item \texttt{openssl req -new -x509 -days 30 -nodes \\
+        -out ca.crt -keyout ca.key -subj "/CN=TestCA"}.
+        Show the certificate.  Point out the fields: issuer, subject,
+        validity, public key, signature.
+  \item Generate a server cert signed by the same CA.  Start Mosquitto
+        with \texttt{cafile}, \texttt{certfile}, \texttt{keyfile} on
+        port 8883.
+  \item Connect with \texttt{mosquitto\_sub -h localhost -p 8883
+        --cafile ca.crt -t test/hello}.  Show the TLS handshake in
+        Wireshark (10--15 packets: ClientHello, ServerHello, Cert,
+        KeyExchange, Finished).
+  \item \textbf{Demonstration:} add \texttt{--insecure} to the
+        \texttt{mosquitto\_sub} command.  Reconnect.  It works.  Discuss:
+        it is now vulnerable to MitM because the client trusts any cert
+        the server presents.
+  \item \textbf{Demonstration:} run \texttt{openssl s\_client -connect
+        localhost:8883}.  Show the certificate chain, the negotiated
+        cipher, the session ticket.
+\end{enumerate}
+
+\textbf{Discussion prompts.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item What does the CA actually do?  (Signs the server cert so a
+        client who trusts the CA can trust the server.)
+  \item What happens if the CA's private key is stolen?  (Every cert it
+        signed is now forgeable.  This is why CAs are high-value
+        targets.)
+  \item Is mTLS better?  When?  (Yes, when the server also needs to
+        authenticate the client --- e.g.\ field devices in a plant.)
+\end{itemize}
+
+\textbf{Why this works.}  TLS is a black box until you watch the
+handshake.  One session and the class understands certificates, CAs,
+and ``what --insecure actually means''.
+\end{stretchbox}
+
+% =====================================================================
+\section{Appendix --- One-Page Cheat Sheet for the Lecturer}
+% =====================================================================
+
+\begin{teachbox}[Key numbers to keep on hand]
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item HART: 4--20\,mA analog + 1200/2200\,Hz FSK digital, 1200\,bps,
+        $\pm 0.5$\,mA wiggle.
+  \item MQTT TLS: port 8883 (vs.\ 1883 plain).
+  \item MQTT QoS: 0 = at most once, 1 = at least once, 2 = exactly once.
+  \item TLS = TCP; DTLS = UDP.
+  \item Purdue levels 0--5: physical, control, supervisory, site mfg,
+        site ops, enterprise.
+  \item Common Pitfall cheat: plain MQTT is NOT secure.
+\end{itemize}
+\end{teachbox}
+
+\begin{teachbox}[Whiteboard plan (5-min prep)]
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item Top-left: the 3-step sensor evolution (traditional / smart / intelligent).
+  \item Top-right: HART FSK waveform sketch (4--20\,mA with wiggle).
+  \item Middle-left: 4-threat / 4-defence two-column table.
+  \item Middle-right: Purdue model 6-level vertical diagram.
+  \item Bottom: the secure-DAQ block diagram (sensors $\to$ edge $\to$ DMZ
+        $\to$ cloud).
+  \item Right edge: HART command-class ranges (0--30 / 32--127 / 128--253).
+\end{enumerate}
+\end{teachbox}
+
+\begin{teachbox}[If you are running short on time]
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Cut the case-study discussion to 5 minutes; show the architecture
+        diagram, take 1--2 answers, move on.
+  \item Skip the HART command-class table entirely; mention it on the
+        slide only.
+  \item Defer the security Q\&A to Week 8 review.
+\end{itemize}
+\end{teachbox}
+
+\begin{teachbox}[If you are running ahead of time]
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Walk the class through one real incident (Stuxnet is the
+        classic).  Focus on the technical attack vector, not the
+        geopolitics.
+  \item Discuss safety vs.\ security: a fake ``all fine'' reading
+        defeats the safety system; this is the ``Stuxnet model''.
+  \item Mention IEC 62443 as the industrial-security standard; the
+        course doesn't teach it, but students will see it on job specs.
+\end{itemize}
+\end{teachbox}
+
+\begin{teachbox}[Week 8 preview -- the exam blueprint]
+\textbf{Section A} (20 marks, 30\,min): 10 MCQs / fill-in on definitions
+(DAQ chain, ADC, signal conditioning, protocols, security terms).
+
+\textbf{Section B} (30 marks, 30\,min): 3 short-answer questions ---
+protocol comparison (RS-232 vs.\ RS-485, or SPI vs.\ I\textsuperscript{2}C),
+block diagram (design a DAQ system for a scenario), calculation (ADC LSB,
+Nyquist, IA gain, RS-485 poll time).
+
+\textbf{Section C} (20 marks, 30\,min): 1 design problem --- pick a real
+scenario (compressor room, weather station, motor monitor) and specify
+sensors + signal conditioning + ADC + protocol + software + one
+security measure.  Justify each choice.
+
+Hand out the printed cheat sheet today.  Bring calculators; no phones.
+\end{teachbox}
+
+\begin{teachbox}[Transition to Week 8]
+Week~7 closes the pre-midsem arc.  Week~8 is a single 1.5\,h slot that
+revisits the seven weeks in a structured 45-min review and then runs the
+1.5\,h exam.  The post-midsem arc (Weeks 9--16) is fully lab-based and
+uses the language we have built here.  Remind the class: the exam is
+about \emph{justifying} choices, not memorising numbers.
+\end{teachbox}
+
+\end{document}
