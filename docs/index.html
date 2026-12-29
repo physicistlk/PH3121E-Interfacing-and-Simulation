@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PH3121E: Interfacing and Simulation — NIT Calicut</title>
+  <style>
+    :root {
+      --navy: #0f376e;
+      --teal: #006973;
+      --forest: #196937;
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #5a6778;
+      --border: #dce4ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #0b2954 0%, #0f376e 55%, #006973 100%);
+      color: #fff;
+      padding: 3.2rem 1.5rem 2.8rem;
+      text-align: center;
+    }
+    header .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-bottom: 0.5rem;
+    }
+    header h1 {
+      margin: 0.2rem 0 0.5rem;
+      font-size: clamp(1.8rem, 4vw, 2.7rem);
+      font-weight: 800;
+    }
+    header p.subtitle {
+      max-width: 760px;
+      margin: 0 auto 1.5rem;
+      font-size: 1.05rem;
+      opacity: 0.92;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.93; }
+    .btn-primary { background: #ffffff; color: var(--navy); }
+    .btn-outline { border: 1.5px solid rgba(255,255,255,0.75); color: #fff; }
+    nav {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    nav ul {
+      list-style: none;
+      margin: 0 auto;
+      padding: 0.65rem 1rem;
+      max-width: 1080px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      justify-content: center;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    nav a:hover { color: var(--teal); }
+    main {
+      max-width: 1080px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.25rem;
+    }
+    section { margin-bottom: 2.5rem; }
+    h2 {
+      color: var(--navy);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.4rem;
+      margin-bottom: 1rem;
+      font-size: 1.45rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 55, 110, 0.05);
+    }
+    .card h3 {
+      margin: 0 0 0.4rem;
+      color: var(--teal);
+      font-size: 1.08rem;
+    }
+    .callout {
+      background: #eef7f2;
+      border-left: 4px solid var(--forest);
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0 1.5rem;
+    }
+    .callout strong { color: var(--forest); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    th {
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 0.65rem 0.8rem;
+      font-weight: 600;
+    }
+    td {
+      padding: 0.6rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #f8fafd; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .b-sync { background: #e6f0fc; color: var(--navy); }
+    .b-rot { background: #e5f5f0; color: var(--forest); }
+    .b-exam { background: #fce9ec; color: #87192d; }
+    code {
+      background: #edf2f8;
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--navy);
+    }
+    pre {
+      background: #10243e;
+      color: #e9f1fb;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+    }
+    footer {
+      text-align: center;
+      padding: 1.8rem 1rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Department of Physics · National Institute of Technology Calicut</div>
+  <h1>PH3121E: Interfacing and Simulation</h1>
+  <p class="subtitle">
+    3-Credit Integrated Course (<strong>1 hr Theory + 2 hr Hands-On Lab / week</strong>) · 12 Weeks · Python, MATLAB, PyVISA, Arduino &amp; ESP32
+  </p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="PH3121E_Lab_Manual_NextYear.pdf">Download 12-Week Lab Manual (PDF)</a>
+    <a class="btn btn-outline" href="https://github.com/physicistlk/PH3121E-Interfacing-and-Simulation">View GitHub Repository</a>
+    <a class="btn btn-outline" href="#datasheets">Datasheet Directory</a>
+  </div>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#schedule">12-Week Plan</a></li>
+    <li><a href="#rotation">6-Set Rotation</a></li>
+    <li><a href="#datasheets">Datasheets</a></li>
+    <li><a href="#setup">Software Setup</a></li>
+    <li><a href="#grading">Grading</a></li>
+  </ul>
+</nav>
+
+<main>
+  <section id="overview">
+    <h2>Course Philosophy &amp; Structure</h2>
+    <div class="callout">
+      <strong>The Soul of Interfacing:</strong> Real experimentalists do not copy-paste black-box tutorials. Before powering any circuit, students consult the manufacturer's <strong>IC datasheet</strong> to verify pinouts, absolute maximum ratings, logic levels, register maps, and transfer equations—then prove experimentally that their hardware agrees with theory within quantified uncertainty.
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Format &amp; Capacity</h3>
+        <p>3 Credits = <strong>1 hr Theory + 2 hr Hands-On Lab</strong> every week for 12 weeks across <strong>16 PC stations</strong> (~34 students in pairs/trios).</p>
+      </div>
+      <div class="card">
+        <h3>Weeks 1–5: Foundations</h3>
+        <p>All 16 stations run in sync: Python/MATLAB serial logging, SAR ADC calibration, bare-metal I2C registers, 16-bit ADC/12-bit DAC, INA219, and ESP32 MQTT.</p>
+      </div>
+      <div class="card">
+        <h3>Weeks 6–11: 6-Set Rotation</h3>
+        <p>6 groups (Groups A–F, max 3 stations/set) rotate through Analog Conditioning, Load Cell/Pt100, RS-485/Logic Analyzer, Power/PyVISA, Vision, and IMU+FFT.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="schedule">
+    <h2>12-Week Integrated Schedule</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Wk</th>
+            <th>1-hr Theory Lecture</th>
+            <th>2-hr Hands-On Practical</th>
+            <th>Mode</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>DAQ Chain, Datasheet Literacy, Python/MATLAB &amp; GPIO</td><td><strong>Basic 1:</strong> Toolchain, CSV Logging, LED Current &amp; Debounced Latch</td><td><span class="badge b-sync">All 16 PCs</span></td></tr>
+          <tr><td>2</td><td>ATmega328P ADC, PWM, UART Framing &amp; <code>millis()</code></td><td><strong>Basic 2:</strong> 10 k&Omega; Pot ADC vs. MECO 830L Calibration, PWM &amp; Live Plot</td><td><span class="badge b-sync">All 16 PCs</span></td></tr>
+          <tr><td>3</td><td>I2C Protocol (Open-Drain, 7-bit Addr, Registers) &amp; 1-Wire</td><td><strong>Basic 3:</strong> Bare-Metal I2C Read (LM75/BMP280), DS18B20 &amp; LCD/OLED Hub</td><td><span class="badge b-sync">All 16 PCs</span></td></tr>
+          <tr><td>4</td><td>Sigma-Delta ADC (ADS1115), DAC (MCP4725) &amp; Shunt Sensing</td><td><strong>Basic 4:</strong> 12-bit DAC &rarr; 16-bit ADC Loopback &amp; INA219 I&ndash;V Sweeper</td><td><span class="badge b-sync">All 16 PCs</span></td></tr>
+          <tr><td>5</td><td>Wi-Fi/TCP/MQTT &amp; 32-bit MCUs <em>(UNO R4 WiFi / ESP32-S3 demo)</em></td><td><strong>Basic 5:</strong> ESP32 Strapping/ADC Limits, Wi-Fi Telemetry &amp; MQTT Dashboard</td><td><span class="badge b-sync">All 16 PCs</span></td></tr>
+          <tr><td>6</td><td>Op-Amp Limits (V<sub>ICR</sub>), Active Filters &amp; IA CMRR</td><td><strong>Rotation Round 1</strong> (Groups A&ndash;F &rarr; Sets 1&ndash;6)</td><td><span class="badge b-rot">6-Set Rotation</span></td></tr>
+          <tr><td>7</td><td>Full-Bridge Strain Gauges, Pt100 RTDs &amp; Calibration Error</td><td><strong>Rotation Round 2</strong></td><td><span class="badge b-rot">6-Set Rotation</span></td></tr>
+          <tr><td>8</td><td>RS-485 Differential Signaling, Framing &amp; Logic Analysis</td><td><strong>Rotation Round 3</strong></td><td><span class="badge b-rot">6-Set Rotation</span></td></tr>
+          <tr><td>9</td><td>Maximum Power Transfer, Shockley Fit &amp; PyVISA/SCPI</td><td><strong>Rotation Round 4</strong></td><td><span class="badge b-rot">6-Set Rotation</span></td></tr>
+          <tr><td>10</td><td>Pinhole Scaling, HSV Segmentation &amp; Vision-in-the-Loop</td><td><strong>Rotation Round 5</strong></td><td><span class="badge b-rot">6-Set Rotation</span></td></tr>
+          <tr><td>11</td><td>MEMS IMU Fusion, Windowed FFT, Threading &amp; Integrity</td><td><strong>Rotation Round 6</strong></td><td><span class="badge b-rot">6-Set Rotation</span></td></tr>
+          <tr><td>12</td><td>Course Synthesis &amp; Exam Briefing</td><td><strong>Open-Datasheet Practical Examination &amp; Viva Voce</strong></td><td><span class="badge b-exam">Assessment</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="rotation">
+    <h2>Six Main Experiment Sets (Weeks 6–11 Rotation)</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Set 1 — Analog Signal Conditioning</h3>
+        <p><strong>TL084</strong> active low-pass filter Bode sweep (via MCP4725 &rarr; ADS1115) &amp; <strong>AD620</strong> Wheatstone bridge instrumentation amplifier gain + CMRR.</p>
+      </div>
+      <div class="card">
+        <h3>Set 2 — Precision Industrial Sensing</h3>
+        <p><strong>5 kg Load Cell + HX711</strong> 24-bit calibration &amp; hysteresis + <strong>3-wire Pt100 RTD (MAX31865)</strong> Callendar&ndash;Van Dusen verification vs. DS18B20.</p>
+      </div>
+      <div class="card">
+        <h3>Set 3 — RS-485 Bus &amp; Logic Analyzer</h3>
+        <p>Multi-slave <strong>RS-485</strong> polling (USB&ndash;RS485 + MAX485) &amp; live <strong>I2C/SPI</strong> bit-level decoding on a 24 MHz 8-ch USB logic analyzer (PulseView).</p>
+      </div>
+      <div class="card">
+        <h3>Set 4 — Power, MQTT &amp; PyVISA/SCPI</h3>
+        <p><strong>ESP32 + INA219</strong> maximum power transfer &amp; Shockley LED ideality factor fit over Wi-Fi/MQTT + <code>pyvisa-sim</code> SCPI instrument driver.</p>
+      </div>
+      <div class="card">
+        <h3>Set 5 — Computer Vision Instrument</h3>
+        <p><strong>1080p USB Webcam</strong> spatial calibration ("digital caliper"), automated particle counting/sizing, and HSV tracking &rarr; Arduino serial alarm.</p>
+      </div>
+      <div class="card">
+        <h3>Set 6 — IMU Dynamics, FFT &amp; Security</h3>
+        <p><strong>MPU6050</strong> bare-metal wake-up &amp; complementary filter, Hann-windowed <strong>FFT</strong> resonance detection, multi-threaded logger &amp; SHA-256 tamper check.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="datasheets">
+    <h2>Master IC Datasheet Directory</h2>
+    <p>Every experiment requires a completed <strong>Pre-Lab Datasheet Lookup</strong> before applying power. Key datasheets used in this course:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Device / IC</th><th>Interface / Supply</th><th>Critical Datasheet Parameters</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>ATmega328P</strong> (Arduino Uno)</td><td>5 V · UART / I2C / SPI</td><td>Max I/O pin current, internal pull-up R<sub>PU</sub>, ADC R<sub>source</sub>, bandgap V<sub>ref</sub></td></tr>
+          <tr><td><strong>ESP32-WROOM-32</strong></td><td>3.3 V · Wi-Fi / BLE</td><td>3.3 V max I/O, input-only &amp; strapping pins, ADC1 vs. ADC2 Wi-Fi conflict</td></tr>
+          <tr><td><strong>PCF8574 / LM75 / BMP280 / DS18B20</strong></td><td>I2C / 1-Wire</td><td>7-bit addresses, BMP280 <code>CHIP_ID=0x58</code> (<code>0xD0</code>), LM75 two's complement</td></tr>
+          <tr><td><strong>MCP4725 / ADS1115 / INA219</strong></td><td>I2C · 2.7–5.5 V</td><td>DAC Fast Mode, ADS1115 PGA FSR bitfields, INA219 R<sub>shunt</sub> = 0.1 &Omega;</td></tr>
+          <tr><td><strong>TL084 / AD620</strong></td><td>Analog · Split Rail</td><td>TL084 V<sub>ICR</sub> rail limit, AD620 G = 1 + 49.4 k&Omega;/R<sub>g</sub>, REF pin, CMRR</td></tr>
+          <tr><td><strong>HX711 / MAX31865</strong></td><td>2-Wire / SPI</td><td>HX711 25/27 SCK pulses (gain 128/64), MAX31865 3-wire config &amp; Fault reg <code>0x07</code></td></tr>
+          <tr><td><strong>MAX485 / MCP3008 / MPU6050</strong></td><td>RS-485 / SPI / I2C</td><td>DE/RE truth table, MCP3008 3-byte SPI frame, MPU6050 <code>PWR_MGMT_1</code> &amp; LSB/g</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="setup">
+    <h2>Quick Software Setup (Lab PCs &amp; Student Laptops)</h2>
+    <pre><code>git clone https://github.com/physicistlk/PH3121E-Interfacing-and-Simulation.git
+cd PH3121E-Interfacing-and-Simulation
+python -m venv ph3121_env
+# Windows: ph3121_env\Scripts\activate   |   Linux/macOS: source ph3121_env/bin/activate
+pip install pyserial pyvisa pyvisa-sim numpy scipy pandas matplotlib paho-mqtt opencv-python cryptography</code></pre>
+  </section>
+
+  <section id="grading">
+    <h2>Assessment Breakdown</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Component</th><th>Weight</th><th>Criteria</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pre-Lab Datasheet Lookups (Weeks 1–11)</td><td><strong>15%</strong></td><td>Completed prior to lab; verified pinouts, limits, registers &amp; hand calculations</td></tr>
+          <tr><td>Basic Foundational Labs (Weeks 1–5)</td><td><strong>15%</strong></td><td>Weekly checkpoints (CP1–CP3), clean code, CSV logs &amp; calibration plots</td></tr>
+          <tr><td>6 Rotation Main Experiments (Weeks 6–11)</td><td><strong>40%</strong></td><td>Quantitative reports: datasheet agreement, MATLAB/Python analysis, uncertainty</td></tr>
+          <tr><td>Week 12 Practical Exam &amp; Viva Voce</td><td><strong>30%</strong></td><td>45-min open-datasheet timed wiring/coding task (15%) + conceptual viva (15%)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  PH3121E: Interfacing and Simulation · Department of Physics, NIT Calicut · Hosted on GitHub Pages
+</footer>
+
+</body>
+</html>

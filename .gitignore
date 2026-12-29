@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+ph3121_env/
+.venv/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Secrets (never commit keys!)
+*key*.txt
+*.pem
+.env
